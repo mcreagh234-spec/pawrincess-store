@@ -89,7 +89,7 @@
   }
 
   async function charge(sourceId) {
-    const items = lines().map((l) => ({ handle: l.handle, tier: l.tier, qty: l.qty || 1, addons: l.addons || [], variant: l.variant }));
+    const items = lines().map((l) => ({ handle: l.handle, tier: l.tier, qty: l.qty || 1, addons: l.addons || [], variant: l.variant, units: (l.units || []).map((u) => u.id) }));
     const res = await fetch('/.netlify/functions/pay', { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ items, customer: customer(), sourceId, shippingId: shipId, expectedTotal: totalCents }) });
     const j = await res.json().catch(() => ({}));

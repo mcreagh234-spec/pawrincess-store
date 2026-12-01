@@ -24,12 +24,19 @@ export function priceCart(catalog, rawItems, shippingId) {
     if (b && !tier) throw new Error('Please choose a bundle.');
     const price = tier ? tier.price_cents : p.price_cents;
     subtotal += price * qty;
-    const variant = (p.variants || []).find((v) => v.id === String(it.variant));
+    const vlabel = (id) => { const v = (p.variants || []).find((x) => x.id === String(id)); return v ? v.label : String(id); };
+    let note;
+    if (Array.isArray(it.units) && it.units.length) {
+      note = (it.units.length > 1 ? `Styles: ${it.units.map(vlabel).join(', ')}` : `Style: ${vlabel(it.units[0])}`).slice(0, 500);
+    } else {
+      const variant = (p.variants || []).find((v) => v.id === String(it.variant));
+      note = variant ? `Style: ${variant.label}`.slice(0, 500) : undefined;
+    }
     lineItems.push({
       name: `${p.title}${tier ? ` – ${tier.title}` : ''}`.slice(0, 255),
       quantity: String(qty),
       base_price_money: { amount: price, currency },
-      note: variant ? `Style: ${variant.label}`.slice(0, 500) : undefined,
+      note,
     });
 
     for (const id of new Set(it.addons || [])) {

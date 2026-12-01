@@ -94,6 +94,11 @@ a{color:var(--brand);text-decoration:none}
 .vsel label{display:block;font-size:.78rem;font-weight:700;color:var(--brand);margin-bottom:5px;letter-spacing:.02em}
 .vsel select{width:100%;max-width:300px;border:1.5px solid var(--brand);border-radius:10px;padding:11px 12px;font-size:1rem;font-family:inherit;color:var(--ink);background:var(--panel);cursor:pointer}
 .vsel select:focus{outline:none;box-shadow:0 0 0 3px rgba(194,30,86,.14)}
+.vrow{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.vrow:last-child{margin-bottom:0}
+.vrow .vseat{flex:0 0 auto;font-size:.72rem;font-weight:700;color:var(--brand);width:46px}
+.vrow .vthumb{flex:0 0 auto;width:46px;height:46px;border-radius:9px;object-fit:cover;border:1.5px solid var(--line);background:var(--panel)}
+.vrow .vSelect{flex:1;min-width:0;max-width:none}
 
 /* callout + bullets */
 .callout{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);

@@ -19,11 +19,13 @@
   const VLABELS={bolster:'Royal Bolster',crown:'Princess Crown'};
   const VIMG={bolster:'images/variant-bolster.jpg',crown:'images/variant-crown.jpg'};
   const heroImg=slides[0].querySelector('img');
-  function curVariant(){const s=selTier().querySelector('.vSelect');const id=s?s.value:'bolster';return {id,label:VLABELS[id]||id};}
-  function syncHero(){const v=curVariant();heroImg.src=VIMG[v.id];heroImg.alt=v.label;}
+  function curUnits(){return $$('.vSelect',selTier()).map(s=>({id:s.value,label:VLABELS[s.value]||s.value}));}
+  function syncThumb(s){const row=s.closest('.vrow');const img=row&&row.querySelector('.vthumb');if(img){img.src=VIMG[s.value];img.alt=VLABELS[s.value]||'';}}
+  function syncHero(){const u=curUnits()[0];if(u){heroImg.src=VIMG[u.id];heroImg.alt=u.label;}}
   $$('.vSelect').forEach(s=>{
     ['click','mousedown','pointerdown'].forEach(ev=>s.addEventListener(ev,e=>e.stopPropagation()));
-    s.addEventListener('change',e=>{e.stopPropagation();if(s.closest('.tier').classList.contains('sel')){syncHero();track.scrollTo({left:0,behavior:'smooth'});}});
+    syncThumb(s);
+    s.addEventListener('change',e=>{e.stopPropagation();syncThumb(s);if(s.closest('.tier').classList.contains('sel')){syncHero();track.scrollTo({left:0,behavior:'smooth'});}});
   });
 
   /* ---------- bundle + add-ons ---------- */
@@ -85,12 +87,13 @@
     const addons=[]; $$('.addon.on',t).forEach(a=>{if(a.dataset.aid)addons.push(a.dataset.aid);});
     if(priority.classList.contains('on'))addons.push('priority');
     const c=read();
-    const v=curVariant();
+    const units=curUnits();
+    const styleTxt=units.length>1?units.map(u=>u.label).join(' + '):units[0].label;
     const extraTxt=addons.length?(' · +'+addons.length+' extra'+(addons.length>1?'s':'')):'';
     c.push({handle:'pawrincess-seat', tier:t.dataset.tier, qty:1, addons,
-      variant:v.id, variantLabel:v.label,
-      name:t.dataset.name, sub: v.label+extraTxt,
-      price:orderTotal(), img: v.id==='crown'?'images/variant-crown.jpg':PROD_IMG});
+      units, variant:units[0].id, variantLabel:units[0].label,
+      name:t.dataset.name, sub: styleTxt+extraTxt,
+      price:orderTotal(), img: VIMG[units[0].id]});
     write(c); openCart(); toast('Added to cart 👑');
   }
   $('#atcMain').onclick=addToCart;
